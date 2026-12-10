@@ -4,9 +4,9 @@
   "categories": ["energy.energy_prices", "energy.solar_batteries", "energy.meters_monitoring"],
   "codeowners": ["@tactmaster"],
   "config_flow": true,
-  "documentation": "https://github.com/tactmaster/greenherohacs",
+  "documentation": "https://github.com/tactmaster/greenhero",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/tactmaster/greenherohacs/issues",
+  "issue_tracker": "https://github.com/tactmaster/greenhero/issues",
   "requirements": [],
-  "version": "0.3.0"
+  "version": "0.3.1"
 }

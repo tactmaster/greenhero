@@ -205,7 +205,7 @@ Adjust the entity id to match your install.
 ## Installation (HACS custom repository)
 
 1. HACS → ⋮ → **Custom repositories**.
-2. Add `https://github.com/tactmaster/greenherohacs` as an **Integration**.
+2. Add `https://github.com/tactmaster/greenhero` as an **Integration**.
 3. Install **Green Hero**, then restart Home Assistant.
 4. **Settings → Devices & Services → Add Integration → Green Hero**.
 
