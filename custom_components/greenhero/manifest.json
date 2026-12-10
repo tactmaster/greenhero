@@ -1,6 +1,7 @@
 {
   "domain": "greenhero",
   "name": "Green Hero",
+  "categories": ["energy.energy_prices", "energy.solar_batteries", "energy.meters_monitoring"],
   "codeowners": ["@tactmaster"],
   "config_flow": true,
   "documentation": "https://github.com/tactmaster/greenherohacs",
