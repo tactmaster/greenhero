@@ -9,7 +9,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .api import GreenHeroApi
 from .auth import AuthError, TokenStore
 from .const import CONF_REFRESH_TOKEN
-from .coordinator import GreenHeroCoordinator
+from .coordinator import GreenHeroCoordinator, GreenHeroLiveCoordinator
 
 PLATFORMS = ["sensor", "binary_sensor"]
 type GreenHeroConfigEntry = ConfigEntry[GreenHeroCoordinator]
@@ -35,6 +35,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: GreenHeroConfigEntry) ->
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
 
+    # Live device readings run on their own (faster) coordinator. A plain
+    # refresh, not the first-refresh variant: failing here must not stop the
+    # rest of the integration from loading.
+    live = GreenHeroLiveCoordinator(hass, entry, coordinator)
+    coordinator.live = live
+    await live.async_refresh()
+
     # Keep the stored refresh token up to date as it rotates.
     def _persist_token() -> None:
         if tokens.refresh_token != entry.data[CONF_REFRESH_TOKEN]:
@@ -43,10 +50,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: GreenHeroConfigEntry) ->
             )
 
     coordinator.async_add_listener(_persist_token)
+    # The live polls refresh the token too; persist it from there as well.
+    entry.async_on_unload(live.async_add_listener(_persist_token))
 
     # Tariff sensors read entry.options live; redraw them when options change.
     # (No reload: this listener also fires on every refresh-token rotation.)
     async def _options_updated(hass: HomeAssistant, entry: GreenHeroConfigEntry) -> None:
+        live.apply_options(entry.options)
         coordinator.async_update_listeners()
 
     entry.async_on_unload(entry.add_update_listener(_options_updated))

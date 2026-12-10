@@ -1,0 +1,26 @@
+{
+ "schema_version": "gh.smart-resources.v1",
+ "place_id": "00000000-0000-4000-8000-0000000000a1",
+ "resources": [
+  {
+   "resource_id": "00000000-0000-4000-8000-0000000000c1",
+   "device_id": "00000000-0000-4000-8000-0000000000d1",
+   "place_id": "00000000-0000-4000-8000-0000000000a1",
+   "label": "Inverter",
+   "provider": "sungrow",
+   "kind": "inverter",
+   "profile_id": null,
+   "has_battery": null,
+   "policy": {
+    "enabled": false,
+    "revision": 0,
+    "state": "off",
+    "reason_codes": [
+     "resource_not_commissioned"
+    ]
+   },
+   "executable": false,
+   "can_manage": true
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 """Auth0 token management for Green Hero (device flow + refresh token)."""
 from __future__ import annotations
 
+import asyncio
 import time
 from dataclasses import dataclass, field
 
@@ -28,6 +29,13 @@ class TokenStore:
     access_token: str | None = None
     expires_at: float = 0.0
     _session: aiohttp.ClientSession | None = field(default=None, repr=False)
+    # The 5-minute and live coordinators share this store and can ask for a
+    # token at the same moment. Auth0 rotates refresh tokens, so two parallel
+    # refreshes would spend the same refresh token twice (reuse detection can
+    # revoke the whole token family). Only one refresh runs at a time.
+    _lock: asyncio.Lock = field(
+        default_factory=asyncio.Lock, repr=False, compare=False
+    )
 
     def set_session(self, session: aiohttp.ClientSession) -> None:
         self._session = session
@@ -36,7 +44,11 @@ class TokenStore:
         """Return a valid access token, refreshing if needed (60s skew)."""
         if self.access_token and time.time() < self.expires_at - 60:
             return self.access_token
-        return await self._async_refresh()
+        async with self._lock:
+            # Another caller may have refreshed while we waited.
+            if self.access_token and time.time() < self.expires_at - 60:
+                return self.access_token
+            return await self._async_refresh()
 
     async def _async_refresh(self) -> str:
         assert self._session is not None

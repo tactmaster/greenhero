@@ -1,0 +1,129 @@
+{
+ "device_id": "00000000-0000-4000-8000-0000000000d2",
+ "place_id": "00000000-0000-4000-8000-0000000000a1",
+ "name": "Module",
+ "model": "Green Balance",
+ "provider": "green_balance",
+ "site_primary": true,
+ "fresh": true,
+ "upstream_available": true,
+ "fault_active": false,
+ "stream_status": "active",
+ "telemetry_refresh_seconds": 60,
+ "daily_totals": {},
+ "source_warnings": [],
+ "measurements": [
+  {
+   "metric": "battery_power_w",
+   "value": -3909.0,
+   "unit": "W",
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  },
+  {
+   "metric": "battery_soc_percent",
+   "value": 78.0,
+   "unit": "%",
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  },
+  {
+   "metric": "battery_soh_percent",
+   "value": 97.0,
+   "unit": "%",
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  },
+  {
+   "metric": "grid_frequency_hz",
+   "value": 49.98,
+   "unit": "Hz",
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  },
+  {
+   "metric": "grid_net_power_w",
+   "value": 1250.0,
+   "unit": "W",
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  },
+  {
+   "metric": "inverter_status_code",
+   "value": 3,
+   "unit": "code",
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  },
+  {
+   "metric": "system_status_code",
+   "value": 1,
+   "unit": "code",
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  },
+  {
+   "metric": "fault_flags",
+   "value": 0,
+   "unit": "flags",
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  },
+  {
+   "metric": "ems_uptime_seconds",
+   "value": 86400,
+   "unit": "s",
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  },
+  {
+   "metric": "cycles",
+   "value": 412,
+   "unit": "count",
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  },
+  {
+   "metric": "cell_max_temp_c",
+   "value": 21.5,
+   "unit": "Cel",
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  },
+  {
+   "metric": "network_rssi_dbm",
+   "value": -67,
+   "unit": "dBm",
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  },
+  {
+   "metric": "solar_energy_today_kwh",
+   "value": 4.2,
+   "unit": "kWh",
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  },
+  {
+   "metric": "future_widget_power_w",
+   "value": 12.5,
+   "unit": "W",
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  },
+  {
+   "metric": "future_mode_status",
+   "value": "idle",
+   "unit": null,
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  },
+  {
+   "metric": "online",
+   "value": true,
+   "unit": null,
+   "quality": "measured",
+   "measured_at": "2026-11-22T16:23:16+00:00"
+  }
+ ]
+}

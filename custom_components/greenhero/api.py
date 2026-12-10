@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 from typing import Any
+from urllib.parse import quote
 
 import aiohttp
 
@@ -13,13 +14,18 @@ from .const import API_BASE, OPENID_ISSUER
 class GreenHeroApiError(Exception):
     """API call failed."""
 
+    def __init__(self, message: str, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
+
 
 class GreenHeroApi:
     def __init__(self, session: aiohttp.ClientSession, tokens: TokenStore) -> None:
         self._session = session
         self._tokens = tokens
 
-    async def _get(self, path: str, **params: Any) -> Any:
+    async def _get(self, path: str, *, log_path: str | None = None, **params: Any) -> Any:
+        # log_path: the path as shown in errors (and so in logs), without ids.
         token = await self._tokens.async_get_token()
         headers = {
             "Authorization": f"Bearer {token}",
@@ -33,7 +39,10 @@ class GreenHeroApi:
         ) as resp:
             text = await resp.text()
             if resp.status >= 400:
-                raise GreenHeroApiError(f"{resp.status} {path}: {text[:300]}")
+                raise GreenHeroApiError(
+                    f"{resp.status} {log_path or path}: {text[:300]}",
+                    status=resp.status,
+                )
             if "application/json" in resp.headers.get("content-type", ""):
                 return await resp.json()
             return text
@@ -76,3 +85,38 @@ class GreenHeroApi:
             quantity=quantity,
             timestamp=timestamp,
         )
+
+    # --- devices (inverter / Green Balance module). GET only: the device
+    # command and smart-control policy endpoints change the battery and are
+    # never called. ---
+
+    async def devices(self, place_id: str) -> list[dict]:
+        return await self._get("/v0/devices", place_id=place_id)
+
+    async def device_live(self, device_id: str, place_id: str) -> dict:
+        # The web app's device list calls this without `active`; Green Hero
+        # refreshes the readings about once a minute either way.
+        return await self._get(
+            f"/v0/devices/{quote(device_id, safe='')}/live",
+            log_path="/v0/devices/{id}/live", place_id=place_id,
+        )
+
+    async def device_energy(
+        self, device_id: str, place_id: str, date: str, period: str = "day"
+    ) -> dict:
+        return await self._get(
+            f"/v0/devices/{quote(device_id, safe='')}/energy",
+            log_path="/v0/devices/{id}/energy",
+            place_id=place_id, date=date, period=period,
+        )
+
+    async def device_settings(self, device_id: str, place_id: str) -> dict:
+        """Raises GreenHeroApiError with status 409 when the provider's
+        settings integration isn't enabled (the usual case)."""
+        return await self._get(
+            f"/v0/devices/{quote(device_id, safe='')}/settings",
+            log_path="/v0/devices/{id}/settings", place_id=place_id,
+        )
+
+    async def smart_control_resources(self, place_id: str) -> dict:
+        return await self._get("/v0/smart-control/resources", place_id=place_id)

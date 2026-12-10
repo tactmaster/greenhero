@@ -1,0 +1,12 @@
+{
+ "soc": 78.0,
+ "power": -3.909,
+ "grid_import_power": null,
+ "grid_export_power": null,
+ "load_power": null,
+ "production_power": null,
+ "sources": {
+  "soc": "balans.fcr.flextools.733",
+  "power": "balans.fcr.flextools.90"
+ }
+}

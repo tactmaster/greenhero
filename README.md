@@ -9,10 +9,36 @@ It reads your data from the same private API the Green Hero web app uses
 > **Unofficial & unsupported.** Not affiliated with or endorsed by Green Hero AB.
 > The API is private and may change or break at any time. Read-only usage only.
 
+## What's new in 0.3.0
+
+Inverter and battery data from Green Hero's link to your equipment, for
+people who can't read their inverter locally (no Modbus or local API):
+
+- **One device per inverter / Green Balance module** with live power,
+  battery charge and whatever else Green Hero reports for it, about every
+  2 minutes.
+- **Today's energy** per flow (solar, house, grid import and export, battery
+  charge and discharge), usable in the Energy dashboard.
+- **House, solar and grid power** on the main device again: Green Hero now
+  fills these in `/v0/battery-status` (see [REMOVED_SENSORS.md](REMOVED_SENSORS.md)).
+- **Battery data source**, **Smart control** and **Control mode**
+  diagnostics: which system feeds Green Hero, and whether Green Hero
+  controls the battery.
+
+Everything stays read-only: the integration never calls the endpoints that
+send commands to the inverter or switch smart control on or off.
+
 ## Entities
 
 **Battery** (from `/v0/battery-status`, every 5 minutes)
 - Battery charge (%) and Battery power (kW)
+- Solar power, House power, Grid import power, Grid export power and
+  Self-consumption power (kW), Battery stored energy (kWh). Each has the
+  `source` Green Hero used (e.g. `sungrow:solar_power_w`) as an attribute
+- Battery data source (diagnostic): `sungrow`, `huawei`, ... when the figures
+  come from the inverter's cloud, or the controller's id (e.g.
+  `balans.fcr.flextools.733`) when they come from Green Hero's FCR
+  controller. Attribute `fcr_controller` is true in that case
 
 **Spot price (incl. future)**
 - Spot price now (SEK/kWh) — with `prices_today` / `prices_tomorrow` arrays and
@@ -44,16 +70,56 @@ It reads your data from the same private API the Green Hero web app uses
 - Net electricity cost this month (SEK): Green Hero import cost + grid fees −
   export earnings
 
-Sensors for live solar/house/grid power, today's figures, solar production and
-battery energy were removed because Green Hero returns no data for them. See
-[REMOVED_SENSORS.md](REMOVED_SENSORS.md) for the evidence and how to restore
-them.
+**Per device** (inverter or Green Balance module, one Home Assistant device
+each, named e.g. *Green Hero Sungrow*)
+
+| Entities | From | How often |
+|---|---|---|
+| Live readings: Solar power, House power, Grid import / export power, Net grid power, Battery power, Battery charge / discharge power, Battery charge (%), Self-consumption power (W), Battery stored energy and Battery capacity (kWh) | `/v0/devices/{id}/live` | every 2 minutes (option) |
+| Solar production, House consumption, Grid import, Grid export, Solar self-consumption (solar not exported), Battery charge and Battery discharge **today** (kWh, `total_increasing`, resets about 20 minutes after midnight) | `/v0/devices/{id}/energy` | every 15 minutes |
+| Smart control (diagnostic): `off`, ... with `enabled` and `reason_codes` (e.g. `resource_not_commissioned`) | `/v0/smart-control/resources` | every 30 minutes |
+| Control mode: `green_balance`, `self_consumption`, `peak_shaving`, `valley_shifting` or `frequency_regulation` | `/v0/devices/{id}/settings` | hourly, only if Green Hero has the settings link enabled |
+
+Live sensors are created only for what your device actually reports. The
+Green Hero app knows many more metrics (grid frequency, battery health, cell
+temperatures, status codes, fault flags, ..., apparently for Green Balance
+modules); those get sensors too when a device reports them, and a metric
+Green Hero adds later gets a sensor with a name guessed from its id.
+Status codes and flags are diagnostic entities. Live sensors show
+*unavailable* when Green Hero says its readings are stale, as the Green Hero
+app does.
+
+For the Energy dashboard use *Grid import today* / *Grid export today* (or
+the lifetime sensors), *Solar production today*, and *Battery charge today* /
+*Battery discharge today*. A day's total never goes down within the day, so a
+late correction from Green Hero can't make Home Assistant count the day twice.
+The totals reset about 20 minutes after midnight, once the last quarter-hour
+of the day is in.
+
+**Which data needs which hardware**
+
+| Data | Needs |
+|---|---|
+| Spot prices, costs, export earnings, grid lifetime totals | A Green Hero electricity contract |
+| Battery charge and power | A battery Green Hero can see (Green Balance module or a linked inverter) |
+| House / solar / grid power, battery stored energy | An inverter linked to Green Hero (Sungrow, Huawei or Sigenergy cloud) or a Green Balance module |
+| Per-device live readings and today's energy | Same: a device listed in the Green Hero app |
+| Control mode | Green Hero's settings link for your inverter (most systems: not enabled, so no sensor) |
+
+If Home Assistant already reads your inverter locally (e.g. Sungrow over
+Modbus), set the live interval to 0 under **Configure**: the local data is
+fresher, and today's energy and the diagnostics still work.
+
+Today's figures from `/v0/overview/day` and the solar and battery flows in the
+yearly / lifetime overview are still empty; see
+[REMOVED_SENSORS.md](REMOVED_SENSORS.md).
 
 Spot prices come from the API in öre/kWh and are shown in SEK/kWh.
 
 **Diagnostics**: Settings → Devices & services → Green Hero → ⋮ →
 *Download diagnostics* gives the raw API data behind every sensor (refresh
-token and location removed).
+token, location, place and device ids, serial numbers and device names
+removed).
 
 Not included on purpose: invoices, account, notifications and weather.
 
@@ -76,6 +142,7 @@ electricity but not the grid company's charges. Set your rates under
 | Energy tax | öre/kWh incl. VAT | 45.0 (default, the 2026 rate) |
 | Fixed grid fee | SEK/month | 590 for a 20 A fuse |
 | Paid extra for exported power | öre/kWh | 0 if none |
+| Live readings every | minutes | 2 (0 = off) |
 
 Rates are per grid company and change, so check your own price list. Yearly
 grid fees use today's rates for the whole year.
@@ -183,11 +250,27 @@ token and break Home Assistant, so prefer the browser login above. Do **not**
 run the `tools/` scripts with a token you also give Home Assistant — that
 consumes it.
 
+## Live polling
+
+Green Hero refreshes live readings about once a minute. The integration asks
+every 2 minutes by default: close enough to live for dashboards, half the
+requests of matching Green Hero's rate. Set 1–60 minutes, or 0 to switch
+live readings off, under **Configure**. Live readings have their own update
+cycle, so a slow or failing live request never holds up the other sensors.
+The rest is polled every 5 minutes, and the slower device data less often
+(today's energy every 15 minutes, as it comes in 15-minute steps; smart
+control every 30 minutes; the device list and control mode hourly).
+
 ## Development helpers
 
 The `tools/` directory contains standalone scripts used to explore the API
 (no Home Assistant required): `client.py`, `try_it.py`, `pkce_login.py`, `refresh_login.py`,
 `device_login.py`. They use only the public Auth0 client id.
+
+Tests: `python tests/test_devices.py` runs the device parsing against saved,
+redacted API responses in `tests/fixtures` (no Home Assistant needed).
+`python -m pytest tests` in a Home Assistant dev environment with the
+`pytest-homeassistant` plugin also sets up the integration with a mocked API.
 
 ## Disclaimer
 

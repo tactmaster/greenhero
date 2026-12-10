@@ -13,3 +13,4 @@ refresh_token.txt
 # Personal invoices and caches - NEVER commit
 in/
 .mypy_cache/
+.pytest_cache/

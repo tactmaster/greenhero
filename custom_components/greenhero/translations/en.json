@@ -92,6 +92,292 @@
       },
       "net_cost_month": {
         "name": "Net electricity cost this month"
+      },
+      "solar_power": {
+        "name": "Solar power"
+      },
+      "load_power": {
+        "name": "House power"
+      },
+      "grid_import_power": {
+        "name": "Grid import power"
+      },
+      "grid_export_power": {
+        "name": "Grid export power"
+      },
+      "self_consumption_power": {
+        "name": "Self-consumption power"
+      },
+      "battery_stored_energy": {
+        "name": "Battery stored energy"
+      },
+      "battery_data_source": {
+        "name": "Battery data source"
+      },
+      "energy_today_solar": {
+        "name": "Solar production today"
+      },
+      "energy_today_load": {
+        "name": "House consumption today"
+      },
+      "energy_today_import": {
+        "name": "Grid import today"
+      },
+      "energy_today_export": {
+        "name": "Grid export today"
+      },
+      "energy_today_self": {
+        "name": "Solar self-consumption today"
+      },
+      "energy_today_charge": {
+        "name": "Battery charge today"
+      },
+      "energy_today_discharge": {
+        "name": "Battery discharge today"
+      },
+      "smart_control": {
+        "name": "Smart control"
+      },
+      "control_mode": {
+        "name": "Control mode",
+        "state": {
+          "green_balance": "Green Balance",
+          "self_consumption": "Self-consumption",
+          "peak_shaving": "Peak shaving",
+          "valley_shifting": "Valley shifting",
+          "frequency_regulation": "Frequency regulation (FCR)"
+        }
+      },
+      "solar_power_w": {
+        "name": "Solar power"
+      },
+      "load_power_w": {
+        "name": "House power"
+      },
+      "grid_import_power_w": {
+        "name": "Grid import power"
+      },
+      "grid_export_power_w": {
+        "name": "Grid export power"
+      },
+      "grid_net_power_w": {
+        "name": "Net grid power"
+      },
+      "battery_power_w": {
+        "name": "Battery power"
+      },
+      "battery_charge_power_w": {
+        "name": "Battery charge power"
+      },
+      "battery_discharge_power_w": {
+        "name": "Battery discharge power"
+      },
+      "self_consumption_power_w": {
+        "name": "Self-consumption power"
+      },
+      "battery_soc_percent": {
+        "name": "Battery charge"
+      },
+      "battery_soh_percent": {
+        "name": "Battery health"
+      },
+      "soc_percent": {
+        "name": "Battery charge"
+      },
+      "soh_percent": {
+        "name": "Battery health"
+      },
+      "battery_stored_kwh": {
+        "name": "Battery stored energy"
+      },
+      "battery_capacity_kwh": {
+        "name": "Battery capacity"
+      },
+      "battery_voltage_v": {
+        "name": "Battery voltage"
+      },
+      "battery_current_a": {
+        "name": "Battery current"
+      },
+      "battery_charge_voltage_v": {
+        "name": "Charge voltage"
+      },
+      "battery_max_charge_current_a": {
+        "name": "Maximum charge current"
+      },
+      "battery_max_discharge_current_a": {
+        "name": "Maximum discharge current"
+      },
+      "battery_temperature_c": {
+        "name": "Battery temperature"
+      },
+      "battery_rated_capacity_ah": {
+        "name": "Rated capacity"
+      },
+      "battery_pack_count": {
+        "name": "Battery pack count"
+      },
+      "battery_status_code": {
+        "name": "Battery status code"
+      },
+      "battery_alarm_count": {
+        "name": "Battery alarms"
+      },
+      "battery_alarm_flags": {
+        "name": "Battery alarm flags"
+      },
+      "battery_protection_flags": {
+        "name": "Battery protection flags"
+      },
+      "voltage_v": {
+        "name": "Voltage"
+      },
+      "current_a": {
+        "name": "Current"
+      },
+      "cycles": {
+        "name": "Cycles"
+      },
+      "design_capacity_ah": {
+        "name": "Design capacity"
+      },
+      "total_capacity_ah": {
+        "name": "Total capacity"
+      },
+      "residual_capacity_ah": {
+        "name": "Remaining capacity"
+      },
+      "cell_avg_temp_c": {
+        "name": "Average cell temperature"
+      },
+      "cell_max_temp_c": {
+        "name": "Maximum cell temperature"
+      },
+      "cell_min_temp_c": {
+        "name": "Minimum cell temperature"
+      },
+      "cell_avg_voltage_v": {
+        "name": "Average cell voltage"
+      },
+      "cell_max_voltage_v": {
+        "name": "Maximum cell voltage"
+      },
+      "cell_min_voltage_v": {
+        "name": "Minimum cell voltage"
+      },
+      "cell_max_voltage_index": {
+        "name": "Highest voltage cell index"
+      },
+      "cell_min_voltage_index": {
+        "name": "Lowest voltage cell index"
+      },
+      "env_max_temp_c": {
+        "name": "Maximum ambient temperature"
+      },
+      "mosfet_max_temp_c": {
+        "name": "Maximum MOSFET temperature"
+      },
+      "balance_status": {
+        "name": "Balancing flags"
+      },
+      "fault_flags": {
+        "name": "Fault flags"
+      },
+      "protect_flags": {
+        "name": "Protection flags"
+      },
+      "warn_flags": {
+        "name": "Warning flags"
+      },
+      "solar_energy_today_kwh": {
+        "name": "Solar production today (device counter)"
+      },
+      "load_energy_today_kwh": {
+        "name": "House consumption today (device counter)"
+      },
+      "grid_import_energy_today_kwh": {
+        "name": "Grid import today (device counter)"
+      },
+      "grid_export_energy_today_kwh": {
+        "name": "Grid export today (device counter)"
+      },
+      "battery_charge_energy_today_kwh": {
+        "name": "Battery charge today (device counter)"
+      },
+      "battery_discharge_energy_today_kwh": {
+        "name": "Battery discharge today (device counter)"
+      },
+      "charge_energy_total_kwh": {
+        "name": "Lifetime charge energy"
+      },
+      "discharge_energy_total_kwh": {
+        "name": "Lifetime discharge energy"
+      },
+      "grid_frequency_hz": {
+        "name": "Grid frequency"
+      },
+      "inverter_frequency_hz": {
+        "name": "Inverter output frequency"
+      },
+      "grid_voltage_v": {
+        "name": "Grid voltage"
+      },
+      "bus_voltage_v": {
+        "name": "Bus voltage"
+      },
+      "dcbus_voltage_v": {
+        "name": "DC bus voltage"
+      },
+      "inverter_temperature_c": {
+        "name": "Inverter temperature"
+      },
+      "enclosure_temperature_c": {
+        "name": "Enclosure temperature"
+      },
+      "dcdc_temperature_c": {
+        "name": "DC/DC converter temperature"
+      },
+      "llc_temperature_c": {
+        "name": "LLC converter temperature"
+      },
+      "pv_temperature_c": {
+        "name": "PV input temperature"
+      },
+      "grid_status_code": {
+        "name": "Grid status code"
+      },
+      "inverter_status_code": {
+        "name": "Inverter status code"
+      },
+      "system_status_code": {
+        "name": "System status code"
+      },
+      "dcdc_status_code": {
+        "name": "DC/DC status code"
+      },
+      "inverter_alarm_flags": {
+        "name": "Inverter alarm flags"
+      },
+      "inverter_alarm_flags_2": {
+        "name": "Inverter alarm flags 2"
+      },
+      "inverter_fault_flags": {
+        "name": "Inverter fault flags"
+      },
+      "inverter_fault_flags_2": {
+        "name": "Inverter fault flags 2"
+      },
+      "active_alarm_count": {
+        "name": "Active alarms"
+      },
+      "ems_uptime_seconds": {
+        "name": "EMS uptime"
+      },
+      "network_rssi_dbm": {
+        "name": "Network signal strength"
+      },
+      "online": {
+        "name": "Connection"
       }
     },
     "binary_sensor": {
@@ -103,19 +389,21 @@
   "options": {
     "step": {
       "init": {
-        "title": "Grid and tariff costs",
-        "description": "Rates from your own contracts, so Home Assistant can work out what grid electricity really costs. Per-kWh rates are in öre including VAT, as shown on private-customer price lists.\n\nExample: Ellevio from 1 June 2026 charges a transfer fee of 26 öre/kWh and, for a 20 A fuse, a fixed fee of 590 SEK/month. Check your own grid company's price list.\n\nGreen Hero is your electricity supplier, so its import cost covers the electricity itself; these rates add what the grid company charges.",
+        "title": "Grid costs and live readings",
+        "description": "Rates from your own contracts, so Home Assistant can work out what grid electricity really costs. Per-kWh rates are in öre including VAT, as shown on private-customer price lists.\n\nExample: Ellevio from 1 June 2026 charges a transfer fee of 26 öre/kWh and, for a 20 A fuse, a fixed fee of 590 SEK/month. Check your own grid company's price list.\n\nGreen Hero is your electricity supplier, so its import cost covers the electricity itself; these rates add what the grid company charges.\n\nThe last setting is how often to fetch live readings (power, battery) from your inverter or Green Balance module through Green Hero.",
         "data": {
           "transfer_fee": "Grid transfer fee (öre/kWh)",
           "energy_tax": "Energy tax (öre/kWh)",
           "fixed_grid_fee": "Fixed grid fee (SEK/month)",
-          "export_compensation": "Paid extra for exported power (öre/kWh)"
+          "export_compensation": "Paid extra for exported power (öre/kWh)",
+          "live_interval": "Live readings every (minutes)"
         },
         "data_description": {
           "transfer_fee": "Överföringsavgift from your grid company (Ellevio, Vattenfall, E.ON, ...).",
           "energy_tax": "Energiskatt. 2026: 45.0 öre incl. VAT (36.0 + 25%). Some northern municipalities pay 33.0.",
           "fixed_grid_fee": "Fast avgift / abonnemangsavgift for your fuse size. Only used in the monthly and yearly totals.",
-          "export_compensation": "Nätnytta from the grid company plus any supplier bonus for sold power. Often a few öre; 0 if none."
+          "export_compensation": "Nätnytta from the grid company plus any supplier bonus for sold power. Often a few öre; 0 if none.",
+          "live_interval": "How often to fetch live power from your inverter or Green Balance module through Green Hero. Green Hero updates them about once a minute. 0 turns live readings off (useful if Home Assistant already reads the inverter locally, e.g. over Modbus)."
         }
       }
     }

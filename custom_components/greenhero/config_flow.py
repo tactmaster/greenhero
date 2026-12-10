@@ -43,6 +43,7 @@ from .const import (
     CONF_ENERGY_TAX,
     CONF_EXPORT_COMPENSATION,
     CONF_FIXED_GRID_FEE,
+    CONF_LIVE_INTERVAL,
     CONF_REFRESH_TOKEN,
     CONF_TRANSFER_FEE,
     DEFAULT_OPTIONS,
@@ -219,7 +220,8 @@ def _number(unit: str, step: float, maximum: float) -> NumberSelector:
 
 
 class GreenHeroOptionsFlow(OptionsFlow):
-    """Tariff settings, so grid costs work for any grid company."""
+    """Tariff settings, so grid costs work for any grid company, and how
+    often to fetch live device readings."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -237,6 +239,7 @@ class GreenHeroOptionsFlow(OptionsFlow):
                     (CONF_ENERGY_TAX, ore),
                     (CONF_FIXED_GRID_FEE, _number("SEK/month", 1, 100000)),
                     (CONF_EXPORT_COMPENSATION, ore),
+                    (CONF_LIVE_INTERVAL, _number("min", 1, 60)),
                 )
             }
         )

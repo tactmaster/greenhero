@@ -82,6 +82,24 @@ class GreenHeroClient:
     def battery_history(self, place_id, period="day"):
         return self.get(f"/v0/battery-history/{period}", place_id=place_id)
 
+    # devices (inverter / Green Balance module); GET only
+    def devices(self, place_id):
+        return self.get("/v0/devices", place_id=place_id)
+
+    def device_live(self, device_id, place_id):
+        return self.get(f"/v0/devices/{device_id}/live", place_id=place_id)
+
+    def device_energy(self, device_id, place_id, date=None, period="day"):
+        import datetime as _dt
+        return self.get(f"/v0/devices/{device_id}/energy", place_id=place_id,
+                        date=date or _dt.date.today().isoformat(), period=period)
+
+    def device_settings(self, device_id, place_id):
+        return self.get(f"/v0/devices/{device_id}/settings", place_id=place_id)
+
+    def smart_control_resources(self, place_id):
+        return self.get("/v0/smart-control/resources", place_id=place_id)
+
     def invoices(self):        return self.get("/v0/invoices")
     def invoices_status(self): return self.get("/v0/invoices/status")
     def notifications(self):   return self.get("/v0/notifications")

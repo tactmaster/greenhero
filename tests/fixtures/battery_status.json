@@ -1,0 +1,28 @@
+{
+ "stored_energy_kwh": 0.2,
+ "soc": 2.0,
+ "power": -0.0,
+ "grid_import_power": 1.813,
+ "grid_export_power": 0.0,
+ "load_power": 1.785,
+ "production_power": 0.0,
+ "self_consumption_power": 0.0,
+ "sources": {
+  "soc": "sungrow:battery_soc_percent",
+  "power": "sungrow:battery_power_w",
+  "production_power": "sungrow:solar_power_w",
+  "load_power": "sungrow:load_power_w",
+  "grid_import_power": "sungrow:grid_import_power_w",
+  "grid_export_power": "sungrow:grid_export_power_w",
+  "self_consumption_power": "sungrow:self_consumption_power_w"
+ },
+ "qualities": {
+  "soc": "measured",
+  "power": "measured",
+  "production_power": "measured",
+  "load_power": "measured",
+  "grid_import_power": "measured",
+  "grid_export_power": "measured",
+  "self_consumption_power": "derived"
+ }
+}

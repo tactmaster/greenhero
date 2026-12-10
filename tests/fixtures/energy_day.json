@@ -1,0 +1,401 @@
+{
+ "device_id": "00000000-0000-4000-8000-0000000000d1",
+ "place_id": "00000000-0000-4000-8000-0000000000a1",
+ "period": "day",
+ "start": "2026-11-21T23:00:00+00:00",
+ "end": "2026-11-22T23:00:00+00:00",
+ "upstream_available": true,
+ "series": [
+  {
+   "key": "solar",
+   "unit": "kWh",
+   "value": 12.0,
+   "complete": false,
+   "coverage_seconds": 0,
+   "complete_interval_seconds": 62100,
+   "expected_seconds": 86400,
+   "points": [
+    {
+     "start": "2026-11-22T15:30:00+00:00",
+     "end": "2026-11-22T15:45:00+00:00",
+     "value": 0.0,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "counter_delta",
+     "start_observed_at": "2026-11-22T15:30:16+00:00",
+     "end_observed_at": "2026-11-22T15:45:16+00:00"
+    },
+    {
+     "start": "2026-11-22T15:45:00+00:00",
+     "end": "2026-11-22T16:00:00+00:00",
+     "value": 0.0,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "counter_delta",
+     "start_observed_at": "2026-11-22T15:45:16+00:00",
+     "end_observed_at": "2026-11-22T16:00:16+00:00"
+    },
+    {
+     "start": "2026-11-22T16:00:00+00:00",
+     "end": "2026-11-22T16:15:00+00:00",
+     "value": 0.0,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "counter_delta",
+     "start_observed_at": "2026-11-22T16:00:16+00:00",
+     "end_observed_at": "2026-11-22T16:15:16+00:00"
+    }
+   ],
+   "total_complete": false
+  },
+  {
+   "key": "load",
+   "unit": "kWh",
+   "value": 49.79999999999836,
+   "complete": false,
+   "coverage_seconds": 0,
+   "complete_interval_seconds": 62100,
+   "expected_seconds": 86400,
+   "points": [
+    {
+     "start": "2026-11-22T15:30:00+00:00",
+     "end": "2026-11-22T15:45:00+00:00",
+     "value": 0.5,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "balance",
+     "start_observed_at": "2026-11-22T15:30:16+00:00",
+     "end_observed_at": "2026-11-22T15:45:16+00:00"
+    },
+    {
+     "start": "2026-11-22T15:45:00+00:00",
+     "end": "2026-11-22T16:00:00+00:00",
+     "value": 0.7000000000007276,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "balance",
+     "start_observed_at": "2026-11-22T15:45:16+00:00",
+     "end_observed_at": "2026-11-22T16:00:16+00:00"
+    },
+    {
+     "start": "2026-11-22T16:00:00+00:00",
+     "end": "2026-11-22T16:15:00+00:00",
+     "value": 0.5,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "balance",
+     "start_observed_at": "2026-11-22T16:00:16+00:00",
+     "end_observed_at": "2026-11-22T16:15:16+00:00"
+    }
+   ],
+   "total_complete": false
+  },
+  {
+   "key": "import",
+   "unit": "kWh",
+   "value": 38.599999999998545,
+   "complete": false,
+   "coverage_seconds": 0,
+   "complete_interval_seconds": 62100,
+   "expected_seconds": 86400,
+   "points": [
+    {
+     "start": "2026-11-22T15:30:00+00:00",
+     "end": "2026-11-22T15:45:00+00:00",
+     "value": 0.5,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "counter_delta",
+     "start_observed_at": "2026-11-22T15:30:16+00:00",
+     "end_observed_at": "2026-11-22T15:45:16+00:00"
+    },
+    {
+     "start": "2026-11-22T15:45:00+00:00",
+     "end": "2026-11-22T16:00:00+00:00",
+     "value": 0.7000000000007276,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "counter_delta",
+     "start_observed_at": "2026-11-22T15:45:16+00:00",
+     "end_observed_at": "2026-11-22T16:00:16+00:00"
+    },
+    {
+     "start": "2026-11-22T16:00:00+00:00",
+     "end": "2026-11-22T16:15:00+00:00",
+     "value": 0.5,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "counter_delta",
+     "start_observed_at": "2026-11-22T16:00:16+00:00",
+     "end_observed_at": "2026-11-22T16:15:16+00:00"
+    }
+   ],
+   "total_complete": false
+  },
+  {
+   "key": "export",
+   "unit": "kWh",
+   "value": 0.1000000000003638,
+   "complete": false,
+   "coverage_seconds": 0,
+   "complete_interval_seconds": 62100,
+   "expected_seconds": 86400,
+   "points": [
+    {
+     "start": "2026-11-22T15:30:00+00:00",
+     "end": "2026-11-22T15:45:00+00:00",
+     "value": 0.0,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "counter_delta",
+     "start_observed_at": "2026-11-22T15:30:16+00:00",
+     "end_observed_at": "2026-11-22T15:45:16+00:00"
+    },
+    {
+     "start": "2026-11-22T15:45:00+00:00",
+     "end": "2026-11-22T16:00:00+00:00",
+     "value": 0.0,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "counter_delta",
+     "start_observed_at": "2026-11-22T15:45:16+00:00",
+     "end_observed_at": "2026-11-22T16:00:16+00:00"
+    },
+    {
+     "start": "2026-11-22T16:00:00+00:00",
+     "end": "2026-11-22T16:15:00+00:00",
+     "value": 0.0,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "counter_delta",
+     "start_observed_at": "2026-11-22T16:00:16+00:00",
+     "end_observed_at": "2026-11-22T16:15:16+00:00"
+    }
+   ],
+   "total_complete": false
+  },
+  {
+   "key": "self",
+   "unit": "kWh",
+   "value": 11.899999999999636,
+   "complete": false,
+   "coverage_seconds": 0,
+   "complete_interval_seconds": 62100,
+   "expected_seconds": 86400,
+   "points": [
+    {
+     "start": "2026-11-22T15:30:00+00:00",
+     "end": "2026-11-22T15:45:00+00:00",
+     "value": 0.0,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "solar_retained",
+     "start_observed_at": "2026-11-22T15:30:16+00:00",
+     "end_observed_at": "2026-11-22T15:45:16+00:00"
+    },
+    {
+     "start": "2026-11-22T15:45:00+00:00",
+     "end": "2026-11-22T16:00:00+00:00",
+     "value": 0.0,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "solar_retained",
+     "start_observed_at": "2026-11-22T15:45:16+00:00",
+     "end_observed_at": "2026-11-22T16:00:16+00:00"
+    },
+    {
+     "start": "2026-11-22T16:00:00+00:00",
+     "end": "2026-11-22T16:15:00+00:00",
+     "value": 0.0,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "solar_retained",
+     "start_observed_at": "2026-11-22T16:00:16+00:00",
+     "end_observed_at": "2026-11-22T16:15:16+00:00"
+    }
+   ],
+   "total_complete": false
+  },
+  {
+   "key": "charge",
+   "unit": "kWh",
+   "value": 11.699999999999818,
+   "complete": false,
+   "coverage_seconds": 0,
+   "complete_interval_seconds": 62100,
+   "expected_seconds": 86400,
+   "points": [
+    {
+     "start": "2026-11-22T15:30:00+00:00",
+     "end": "2026-11-22T15:45:00+00:00",
+     "value": 0.0,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "counter_delta",
+     "start_observed_at": "2026-11-22T15:30:16+00:00",
+     "end_observed_at": "2026-11-22T15:45:16+00:00"
+    },
+    {
+     "start": "2026-11-22T15:45:00+00:00",
+     "end": "2026-11-22T16:00:00+00:00",
+     "value": 0.0,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "counter_delta",
+     "start_observed_at": "2026-11-22T15:45:16+00:00",
+     "end_observed_at": "2026-11-22T16:00:16+00:00"
+    },
+    {
+     "start": "2026-11-22T16:00:00+00:00",
+     "end": "2026-11-22T16:15:00+00:00",
+     "value": 0.0,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "counter_delta",
+     "start_observed_at": "2026-11-22T16:00:16+00:00",
+     "end_observed_at": "2026-11-22T16:15:16+00:00"
+    }
+   ],
+   "total_complete": false
+  },
+  {
+   "key": "discharge",
+   "unit": "kWh",
+   "value": 11.0,
+   "complete": false,
+   "coverage_seconds": 0,
+   "complete_interval_seconds": 62100,
+   "expected_seconds": 86400,
+   "points": [
+    {
+     "start": "2026-11-22T15:30:00+00:00",
+     "end": "2026-11-22T15:45:00+00:00",
+     "value": 0.0,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "counter_delta",
+     "start_observed_at": "2026-11-22T15:30:16+00:00",
+     "end_observed_at": "2026-11-22T15:45:16+00:00"
+    },
+    {
+     "start": "2026-11-22T15:45:00+00:00",
+     "end": "2026-11-22T16:00:00+00:00",
+     "value": 0.0,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "counter_delta",
+     "start_observed_at": "2026-11-22T15:45:16+00:00",
+     "end_observed_at": "2026-11-22T16:00:16+00:00"
+    },
+    {
+     "start": "2026-11-22T16:00:00+00:00",
+     "end": "2026-11-22T16:15:00+00:00",
+     "value": 0.0,
+     "quality": "estimated",
+     "reason": "sungrow_clock_alignment",
+     "coverage_seconds": 0,
+     "complete": true,
+     "source_schema": "sungrow.energy.v1",
+     "method": "counter_delta",
+     "start_observed_at": "2026-11-22T16:00:16+00:00",
+     "end_observed_at": "2026-11-22T16:15:16+00:00"
+    }
+   ],
+   "total_complete": false
+  }
+ ],
+ "soc": {
+  "unit": "%",
+  "sample_count": 1035,
+  "expected_samples": 1440,
+  "mean": 25.231884057971016,
+  "complete": false,
+  "points": [
+   {
+    "start": "2026-11-22T15:30:00+00:00",
+    "end": "2026-11-22T15:45:00+00:00",
+    "value": 2.0,
+    "sample_count": 15,
+    "quality": "derived",
+    "method": "sample_mean"
+   },
+   {
+    "start": "2026-11-22T15:45:00+00:00",
+    "end": "2026-11-22T16:00:00+00:00",
+    "value": 2.0,
+    "sample_count": 15,
+    "quality": "derived",
+    "method": "sample_mean"
+   },
+   {
+    "start": "2026-11-22T16:00:00+00:00",
+    "end": "2026-11-22T16:15:00+00:00",
+    "value": 2.0,
+    "sample_count": 15,
+    "quality": "derived",
+    "method": "sample_mean"
+   }
+  ]
+ },
+ "since_connection": true
+}

@@ -1,0 +1,33 @@
+{
+ "schema_version": "gh.inverter-settings.v1",
+ "revision": 3,
+ "can_write": false,
+ "fields": [
+  {
+   "key": "active_mode",
+   "label": "Mode",
+   "group": "operation",
+   "kind": "choice",
+   "unit": null,
+   "value": "frequency_regulation",
+   "quality": "measured",
+   "observed_at": "2026-11-22T16:23:16+00:00",
+   "choices": [
+    {
+     "value": "green_balance",
+     "label": "Green Balance"
+    },
+    {
+     "value": "self_consumption",
+     "label": "Self-consumption"
+    },
+    {
+     "value": "frequency_regulation",
+     "label": "Frequency regulation"
+    }
+   ],
+   "readable": true,
+   "writable": false
+  }
+ ]
+}
