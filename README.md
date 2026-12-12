@@ -8,6 +8,10 @@ It reads your data from the same private API the Green Hero web app uses
 
 > **Unofficial & unsupported.** Not affiliated with or endorsed by Green Hero AB.
 > The API is private and may change or break at any time. Read-only usage only.
+>
+> **Written by Claude.** The code, tests and docs were written by
+> [Claude](https://claude.ai), Anthropic's AI assistant, directed and tested
+> by the maintainer.
 
 ## What's new in 0.3.0
 
