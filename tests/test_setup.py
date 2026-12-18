@@ -367,24 +367,27 @@ async def test_token_refresh_status_handling(hass: HomeAssistant, aioclient_mock
     from custom_components.greenhero.auth import TokenStore
     from custom_components.greenhero.const import AUTH0_TOKEN_URL
 
+    session = aioclient_mock.create_session(hass.loop)
     tokens = TokenStore(refresh_token="rt")
-    tokens.set_session(aioclient_mock.create_session(hass.loop))
+    tokens.set_session(session)
+    try:
+        aioclient_mock.post(AUTH0_TOKEN_URL, status=503, text="<html>down</html>")
+        with pytest.raises(AuthUnavailable):
+            await tokens.async_get_token()
 
-    aioclient_mock.post(AUTH0_TOKEN_URL, status=503, text="<html>down</html>")
-    with pytest.raises(AuthUnavailable):
-        await tokens.async_get_token()
+        aioclient_mock.clear_requests()
+        aioclient_mock.post(AUTH0_TOKEN_URL, status=403, json={"error": "invalid_grant"})
+        with pytest.raises(AuthError):
+            await tokens.async_get_token()
 
-    aioclient_mock.clear_requests()
-    aioclient_mock.post(AUTH0_TOKEN_URL, status=403, json={"error": "invalid_grant"})
-    with pytest.raises(AuthError):
-        await tokens.async_get_token()
-
-    aioclient_mock.clear_requests()
-    aioclient_mock.post(
-        AUTH0_TOKEN_URL, json={"access_token": "at", "refresh_token": "rt2", "expires_in": 3600}
-    )
-    assert await tokens.async_get_token() == "at"
-    assert tokens.refresh_token == "rt2"
+        aioclient_mock.clear_requests()
+        aioclient_mock.post(
+            AUTH0_TOKEN_URL, json={"access_token": "at", "refresh_token": "rt2", "expires_in": 3600}
+        )
+        assert await tokens.async_get_token() == "at"
+        assert tokens.refresh_token == "rt2"
+    finally:
+        await session.close()
 
 
 async def test_refresh_token_field_is_a_password(hass: HomeAssistant) -> None:
