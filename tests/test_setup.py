@@ -16,13 +16,18 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 pytest.importorskip("homeassistant")
-common = pytest.importorskip("pytest_homeassistant.common")
+try:
+    from pytest_homeassistant_custom_component import common
+except ImportError:
+    common = pytest.importorskip("pytest_homeassistant.common")
 
 import aiohttp  # noqa: E402
+from homeassistant.config_entries import SOURCE_REAUTH, SOURCE_USER, ConfigEntryState  # noqa: E402
 from homeassistant.core import HomeAssistant  # noqa: E402
 from homeassistant.helpers import entity_registry as er  # noqa: E402
 
 from custom_components.greenhero.api import GreenHeroApi, GreenHeroApiError  # noqa: E402
+from custom_components.greenhero.auth import AuthError, AuthUnavailable  # noqa: E402
 from custom_components.greenhero.const import DOMAIN  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -254,3 +259,150 @@ async def test_diagnostics_redacted(hass: HomeAssistant) -> None:
     assert diag["live"]["data"]["device_1"]["measurements"]
     assert diag["data"]["device_energy"]["device_1"]["series"]["import"]["value"] == 38.6
     assert diag["data"]["devices"][0]["model"] == "SH10RT-V112"
+
+
+# --- login rejected: Home Assistant must ask for a new login (reauth) ---
+
+def _reauth_flows(hass: HomeAssistant) -> list:
+    return [
+        f for f in hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+        if f["context"]["source"] == SOURCE_REAUTH
+    ]
+
+
+async def _refresh_with(hass: HomeAssistant, coordinator, mocks) -> None:
+    with (
+        patch(
+            "custom_components.greenhero.auth.TokenStore.async_get_token",
+            AsyncMock(return_value="token"),
+        ),
+        patch.multiple(GreenHeroApi, **mocks),
+    ):
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        AuthError("token refresh failed: 403 invalid_grant"),
+        GreenHeroApiError("401 /v0/battery-status: Unauthorized", status=401),
+    ],
+    ids=["refresh_token_refused", "api_401"],
+)
+async def test_rejected_login_starts_reauth(hass: HomeAssistant, error) -> None:
+    entry = await _setup(hass, _api_mocks())
+    assert not _reauth_flows(hass)
+    coordinator = entry.runtime_data
+    await _refresh_with(
+        hass, coordinator, _api_mocks(battery_status=AsyncMock(side_effect=error))
+    )
+    assert not coordinator.last_update_success
+    assert len(_reauth_flows(hass)) == 1
+
+
+async def test_401_from_device_data_starts_reauth(hass: HomeAssistant) -> None:
+    # Device calls are otherwise "soft" errors that never fail the update.
+    entry = await _setup(hass, _api_mocks())
+    coordinator = entry.runtime_data
+    coordinator._next.clear()  # make the device list due again
+    await _refresh_with(hass, coordinator, _api_mocks(
+        devices=AsyncMock(side_effect=GreenHeroApiError("401 /v0/devices", status=401))
+    ))
+    assert len(_reauth_flows(hass)) == 1
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        AuthError("token refresh failed: 403 invalid_grant"),
+        GreenHeroApiError("401 /v0/devices/x/live: Unauthorized", status=401),
+    ],
+    ids=["refresh_token_refused", "api_401"],
+)
+async def test_live_rejected_login_starts_reauth(hass: HomeAssistant, error) -> None:
+    entry = await _setup(hass, _api_mocks())
+    await _refresh_with(
+        hass, entry.runtime_data.live,
+        _api_mocks(device_live=AsyncMock(side_effect=error)),
+    )
+    assert len(_reauth_flows(hass)) == 1
+
+
+async def test_auth0_outage_does_not_start_reauth(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, _api_mocks())
+    coordinator = entry.runtime_data
+    outage = AsyncMock(side_effect=AuthUnavailable("token refresh failed: 503"))
+    await _refresh_with(hass, coordinator, _api_mocks(battery_status=outage))
+    await _refresh_with(hass, coordinator.live, _api_mocks(device_live=outage))
+    assert not coordinator.last_update_success
+    assert not _reauth_flows(hass)
+
+
+async def test_setup_token_refused_vs_unavailable(hass: HomeAssistant) -> None:
+    refused = common.MockConfigEntry(domain=DOMAIN, data={"refresh_token": "old"})
+    refused.add_to_hass(hass)
+    with patch(
+        "custom_components.greenhero.auth.TokenStore.async_get_token",
+        AsyncMock(side_effect=AuthError("403 invalid_grant")),
+    ):
+        await hass.config_entries.async_setup(refused.entry_id)
+        await hass.async_block_till_done()
+    assert refused.state is ConfigEntryState.SETUP_ERROR
+    assert len(_reauth_flows(hass)) == 1
+
+    down = common.MockConfigEntry(domain=DOMAIN, data={"refresh_token": "x"})
+    down.add_to_hass(hass)
+    with patch(
+        "custom_components.greenhero.auth.TokenStore.async_get_token",
+        AsyncMock(side_effect=AuthUnavailable("503")),
+    ):
+        await hass.config_entries.async_setup(down.entry_id)
+        await hass.async_block_till_done()
+    assert down.state is ConfigEntryState.SETUP_RETRY
+    assert len(_reauth_flows(hass)) == 1  # still only the first one
+
+
+async def test_token_refresh_status_handling(hass: HomeAssistant, aioclient_mock) -> None:
+    from custom_components.greenhero.auth import TokenStore
+    from custom_components.greenhero.const import AUTH0_TOKEN_URL
+
+    tokens = TokenStore(refresh_token="rt")
+    tokens.set_session(aioclient_mock.create_session(hass.loop))
+
+    aioclient_mock.post(AUTH0_TOKEN_URL, status=503, text="<html>down</html>")
+    with pytest.raises(AuthUnavailable):
+        await tokens.async_get_token()
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.post(AUTH0_TOKEN_URL, status=403, json={"error": "invalid_grant"})
+    with pytest.raises(AuthError):
+        await tokens.async_get_token()
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.post(
+        AUTH0_TOKEN_URL, json={"access_token": "at", "refresh_token": "rt2", "expires_in": 3600}
+    )
+    assert await tokens.async_get_token() == "at"
+    assert tokens.refresh_token == "rt2"
+
+
+async def test_refresh_token_field_is_a_password(hass: HomeAssistant) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "refresh_token"}
+    )
+    assert result["step_id"] == "refresh_token"
+    field = next(v for k, v in result["data_schema"].schema.items() if k == "refresh_token")
+    assert field.config["type"] == "password"
+
+    with patch(
+        "custom_components.greenhero.auth.TokenStore.async_get_token",
+        AsyncMock(side_effect=AuthError("403 invalid_grant")),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"refresh_token": "bad"}
+        )
+    assert result["errors"] == {"base": "invalid_token"}

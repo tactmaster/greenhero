@@ -30,7 +30,9 @@
       "pasted_login_link": "That's a link, not the page it opens. Paste the `view-source:` line into your address bar, press Enter, then copy the whole page (Ctrl+A, Ctrl+C) and paste it here.",
       "not_signed_in": "Your browser isn't signed in to Green Hero yet. Do step 1 first, then step 2 again.",
       "state_mismatch": "That code is from a different login (an older dialog or the Green Hero app itself). Use the `view-source:` line from this dialog.",
-      "no_refresh_token": "Login succeeded but no refresh token was returned. Try again."
+      "no_refresh_token": "Login succeeded but no refresh token was returned. Try again.",
+      "invalid_token": "Green Hero refused that refresh token. Refresh tokens rotate, so copy a fresh one, or use the browser login instead.",
+      "cannot_connect": "Couldn't reach the Green Hero login service. Try again in a few minutes."
     },
     "abort": {
       "already_configured": "Green Hero is already configured.",

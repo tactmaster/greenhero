@@ -29,10 +29,12 @@ from homeassistant.helpers.selector import (
     NumberSelectorMode,
     TextSelector,
     TextSelectorConfig,
+    TextSelectorType,
 )
 
 from .auth import (
     AuthError,
+    AuthUnavailable,
     TokenStore,
     async_exchange_code,
     build_authorize_url,
@@ -199,13 +201,21 @@ class GreenHeroConfigFlow(ConfigFlow, domain=DOMAIN):
             try:
                 await tokens.async_get_token()
             except AuthError:
-                errors["base"] = "invalid_auth"
+                errors["base"] = "invalid_token"
+            except AuthUnavailable:
+                errors["base"] = "cannot_connect"
             else:
                 return await self._finish(tokens.refresh_token)
 
         return self.async_show_form(
             step_id="refresh_token",
-            data_schema=vol.Schema({vol.Required(CONF_REFRESH_TOKEN): str}),
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_REFRESH_TOKEN): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                    )
+                }
+            ),
             errors=errors,
         )
 

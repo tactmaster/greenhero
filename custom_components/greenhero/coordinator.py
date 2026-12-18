@@ -9,12 +9,13 @@ from typing import Any
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from . import devices
 from .api import GreenHeroApi, GreenHeroApiError
-from .auth import AuthError
+from .auth import AuthError, AuthUnavailable
 from .const import (
     CONF_LIVE_INTERVAL,
     DEFAULT_LIVE_INTERVAL,
@@ -35,6 +36,20 @@ _SOFT_ERRORS = (GreenHeroApiError, aiohttp.ClientError, TimeoutError, ValueError
 _DEVICE_KEYS = {"devices", "smart_control", "device_energy", "device_settings"}
 
 
+def _raise_if_login_rejected(err: Exception) -> None:
+    """Start reauth when Green Hero rejected the login.
+
+    AuthError: the refresh token was refused (revoked or expired). A 401
+    from the API: the access token was refused. Either way only a new
+    login helps, so Home Assistant should ask for one instead of just
+    marking the sensors unavailable.
+    """
+    if isinstance(err, AuthError) or (
+        isinstance(err, GreenHeroApiError) and err.status == 401
+    ):
+        raise ConfigEntryAuthFailed(f"Green Hero login rejected: {err}") from err
+
+
 def _rows_from(payload) -> list:
     """Extract a price-row list from a spot-prices payload, tolerant of shape."""
     if isinstance(payload, list):
@@ -53,7 +68,10 @@ def _rows_from(payload) -> list:
 
 class GreenHeroCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: GreenHeroApi) -> None:
-        super().__init__(hass, _LOGGER, name=DOMAIN, update_interval=UPDATE_INTERVAL)
+        super().__init__(
+            hass, _LOGGER, config_entry=entry, name=DOMAIN,
+            update_interval=UPDATE_INTERVAL,
+        )
         self.api = api
         self.entry = entry
         self.place_id: str | None = None
@@ -79,7 +97,11 @@ class GreenHeroCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_setup(self) -> None:
         """Resolve the primary place once."""
-        places = await self.api.places()
+        try:
+            places = await self.api.places()
+        except (AuthError, GreenHeroApiError) as err:
+            _raise_if_login_rejected(err)
+            raise
         if places:
             db = places[0].get("db_place", places[0])
             self.place_id = db.get("place_id")
@@ -90,6 +112,7 @@ class GreenHeroCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             data[key] = await coro
         except GreenHeroApiError as err:
+            _raise_if_login_rejected(err)
             self._log_failure(key, err)
 
     async def _safe(self, key: str, coro: Awaitable[Any]) -> Any:
@@ -98,6 +121,7 @@ class GreenHeroCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             return await coro
         except _SOFT_ERRORS as err:
+            _raise_if_login_rejected(err)
             self._log_failure(key, err)
             return None
 
@@ -155,6 +179,7 @@ class GreenHeroCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         dev_id, place
                     )
                 except GreenHeroApiError as err:
+                    _raise_if_login_rejected(err)
                     if err.status in (403, 404, 409):
                         # e.g. 409 "Sungrow settings are not enabled": the
                         # normal state for most systems, so stay quiet.
@@ -176,6 +201,14 @@ class GreenHeroCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         }
 
     async def _async_update_data(self) -> dict[str, Any]:
+        try:
+            return await self._fetch()
+        except AuthError as err:
+            raise ConfigEntryAuthFailed(f"Green Hero login rejected: {err}") from err
+        except AuthUnavailable as err:
+            raise UpdateFailed(f"Green Hero login unavailable: {err}") from err
+
+    async def _fetch(self) -> dict[str, Any]:
         if self.place_id is None:
             await self._async_setup()
         data: dict[str, Any] = {}
@@ -192,6 +225,7 @@ class GreenHeroCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 try:
                     payload = await self.api.spot_prices_day(self.electricity_area, day)
                 except GreenHeroApiError as err:
+                    _raise_if_login_rejected(err)
                     # Tomorrow's prices only appear in the afternoon; not an error.
                     if off == 0:
                         self._log_failure("spot_prices", err)
@@ -236,7 +270,7 @@ class GreenHeroLiveCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self, hass: HomeAssistant, entry: ConfigEntry, main: GreenHeroCoordinator
     ) -> None:
         super().__init__(
-            hass, _LOGGER, name=f"{DOMAIN} live",
+            hass, _LOGGER, config_entry=entry, name=f"{DOMAIN} live",
             update_interval=live_interval(entry.options),
         )
         self.main = main
@@ -268,10 +302,13 @@ class GreenHeroLiveCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     dev["device_id"], main.place_id
                 )
             except _SOFT_ERRORS as err:
+                _raise_if_login_rejected(err)
                 main._log_failure(f"live data ({devices.manufacturer(dev)})", err)
                 first_error = first_error or str(err)
             except AuthError as err:
-                raise UpdateFailed(f"Green Hero login failed: {err}") from err
+                raise ConfigEntryAuthFailed(f"Green Hero login rejected: {err}") from err
+            except AuthUnavailable as err:
+                raise UpdateFailed(f"Green Hero login unavailable: {err}") from err
         if first_error and not out:
             raise UpdateFailed(f"no live data from Green Hero: {first_error}")
         return out

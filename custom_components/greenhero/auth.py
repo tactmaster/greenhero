@@ -17,7 +17,11 @@ from .const import (
 
 
 class AuthError(Exception):
-    """Authentication failure."""
+    """Authentication failure: the login was rejected and must be redone."""
+
+
+class AuthUnavailable(Exception):
+    """Auth0 could not be reached or is overloaded; retry later."""
 
 
 @dataclass
@@ -60,7 +64,11 @@ class TokenStore:
                 "refresh_token": self.refresh_token,
             },
         ) as resp:
-            body = await resp.json()
+            # Rate limits and server errors say nothing about the token, so
+            # they must not send the user to reauth.
+            if resp.status == 429 or resp.status >= 500:
+                raise AuthUnavailable(f"token refresh failed: {resp.status}")
+            body = await resp.json(content_type=None)
             if resp.status != 200:
                 raise AuthError(f"token refresh failed: {resp.status} {body}")
         self.access_token = body["access_token"]

@@ -1,13 +1,14 @@
 """The Green Hero integration."""
 from __future__ import annotations
 
+import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import GreenHeroApi
-from .auth import AuthError, TokenStore
+from .auth import AuthError, AuthUnavailable, TokenStore
 from .const import CONF_REFRESH_TOKEN
 from .coordinator import GreenHeroCoordinator, GreenHeroLiveCoordinator
 
@@ -23,6 +24,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: GreenHeroConfigEntry) ->
         await tokens.async_get_token()
     except AuthError as err:
         raise ConfigEntryAuthFailed(str(err)) from err
+    except (AuthUnavailable, aiohttp.ClientError, TimeoutError) as err:
+        raise ConfigEntryNotReady(f"Green Hero login unavailable: {err}") from err
 
     # Persist rotated refresh token back to the entry.
     if tokens.refresh_token != entry.data[CONF_REFRESH_TOKEN]:
