@@ -13,7 +13,21 @@ It reads your data from the same private API the Green Hero web app uses
 > [Claude](https://claude.ai), Anthropic's AI assistant, directed and tested
 > by the maintainer.
 
-## What's new in 0.3.0
+## What's new
+
+### 0.3.2
+
+- **Re-login prompt.** If Green Hero rejects the login (the refresh token was
+  revoked or expired, or the API answers 401), Home Assistant now asks you to
+  log in again instead of leaving the sensors unavailable. See
+  [When the login stops working](#when-the-login-stops-working).
+- A short outage of Green Hero's login service (rate limit or server error)
+  no longer counts as a failed login. The integration retries on the next
+  update.
+- The refresh token field in the setup dialog is a password field.
+- Needs Home Assistant 2025.1 or newer.
+
+### 0.3.0
 
 Inverter and battery data from Green Hero's link to your equipment, for
 people who can't read their inverter locally (no Modbus or local API):
@@ -208,6 +222,8 @@ Adjust the entity id to match your install.
 
 ## Installation
 
+Needs Home Assistant 2025.1 or newer.
+
 1. In HACS, search for **Green Hero** and download it.
 2. Restart Home Assistant.
 3. **Settings → Devices & Services → Add Integration → Green Hero**.
@@ -257,6 +273,17 @@ token and break Home Assistant, so prefer the browser login above. Do **not**
 run the `tools/` scripts with a token you also give Home Assistant — that
 consumes it.
 
+### When the login stops working
+
+If Green Hero rejects Home Assistant's login, for example because the refresh
+token was revoked, expired or used by something else, Home Assistant flags
+Green Hero under **Settings → Devices & services** as needing attention, with
+a button to log in again. Use either option above. Your sensors,
+history and settings stay as they are.
+
+A short outage of Green Hero's login service doesn't trigger this: the
+sensors show *unavailable* until the next successful update.
+
 ## Live polling
 
 Green Hero refreshes live readings about once a minute. The integration asks
@@ -276,8 +303,11 @@ The `tools/` directory contains standalone scripts used to explore the API
 
 Tests: `python tests/test_devices.py` runs the device parsing against saved,
 redacted API responses in `tests/fixtures` (no Home Assistant needed).
-`python -m pytest tests` in a Home Assistant dev environment with the
-`pytest-homeassistant` plugin also sets up the integration with a mocked API.
+`python -m pytest tests` with `pytest-homeassistant-custom-component`
+installed also sets up the integration with a mocked API: sensors, the
+re-login prompt, and the setup dialog. That package doesn't install on
+Windows (it needs a C compiler), so use Linux, WSL, or the **Tests** job that
+runs on every push in GitHub Actions, alongside Hassfest and the HACS check.
 
 ## Disclaimer
 
