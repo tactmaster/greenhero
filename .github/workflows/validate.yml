@@ -31,5 +31,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-      - run: pip install pytest-homeassistant-custom-component
+      # habluetooth 10 removed util.recover_adapter, which the plugin's
+      # mock_bluetooth_adapters fixture patches; every test then errors.
+      - run: pip install pytest-homeassistant-custom-component "habluetooth<10"
       - run: python -m pytest tests -v
