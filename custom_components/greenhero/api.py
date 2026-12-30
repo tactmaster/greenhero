@@ -1,11 +1,11 @@
 """Async Green Hero API client (read-only). Mirrors the SPA's /api/v0 surface."""
 from __future__ import annotations
 
-import datetime as dt
 from typing import Any
 from urllib.parse import quote
 
 import aiohttp
+from homeassistant.util import dt as dt_util
 
 from .auth import TokenStore
 from .const import API_BASE, OPENID_ISSUER
@@ -27,6 +27,21 @@ class GreenHeroApi:
     async def _get(self, path: str, *, log_path: str | None = None, **params: Any) -> Any:
         # log_path: the path as shown in errors (and so in logs), without ids.
         token = await self._tokens.async_get_token()
+        try:
+            return await self._get_with(token, path, log_path or path, params)
+        except GreenHeroApiError as err:
+            if err.status != 401:
+                raise
+        # The access token was refused before it expired. Try once with a new
+        # one: a second 401 means the login itself is no good, and then Home
+        # Assistant stops polling until the user logs in again.
+        self._tokens.invalidate(token)
+        token = await self._tokens.async_get_token()
+        return await self._get_with(token, path, log_path or path, params)
+
+    async def _get_with(
+        self, token: str, path: str, log_path: str, params: dict[str, Any]
+    ) -> Any:
         headers = {
             "Authorization": f"Bearer {token}",
             "X-OpenID-Issuer": OPENID_ISSUER,
@@ -40,7 +55,7 @@ class GreenHeroApi:
             text = await resp.text()
             if resp.status >= 400:
                 raise GreenHeroApiError(
-                    f"{resp.status} {log_path or path}: {text[:300]}",
+                    f"{resp.status} {log_path}: {text[:300]}",
                     status=resp.status,
                 )
             if "application/json" in resp.headers.get("content-type", ""):
@@ -75,9 +90,7 @@ class GreenHeroApi:
         # Like the web app: the period is picked by a Unix timestamp at local
         # noon on the selected day (seconds); lifetime sends no timestamp.
         if timestamp is None and mode != "lifetime":
-            noon = dt.datetime.now().astimezone().replace(
-                hour=12, minute=0, second=0, microsecond=0
-            )
+            noon = dt_util.now().replace(hour=12, minute=0, second=0, microsecond=0)
             timestamp = int(noon.timestamp())
         return await self._get(
             f"/v0/overview/{mode}",

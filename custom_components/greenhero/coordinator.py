@@ -101,7 +101,9 @@ class GreenHeroCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             places = await self.api.places()
         except (AuthError, GreenHeroApiError) as err:
             _raise_if_login_rejected(err)
-            raise
+            raise UpdateFailed(f"could not load places: {err}") from err
+        except AuthUnavailable as err:
+            raise UpdateFailed(f"Green Hero login unavailable: {err}") from err
         if places:
             db = places[0].get("db_place", places[0])
             self.place_id = db.get("place_id")
@@ -213,15 +215,13 @@ class GreenHeroCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             await self._async_setup()
         data: dict[str, Any] = {}
 
-        import datetime as _dt
-
         await self._try(data, "battery", self.api.battery_status(self.place_id))
         if self.electricity_area:
             # The web app fetches one day at a time; get today + tomorrow and merge
             # so we have day-ahead prices for charts/automations.
             merged: list = []
             for off in (0, 1):
-                day = (_dt.date.today() + _dt.timedelta(days=off)).isoformat()
+                day = (dt_util.now().date() + dt.timedelta(days=off)).isoformat()
                 try:
                     payload = await self.api.spot_prices_day(self.electricity_area, day)
                 except GreenHeroApiError as err:

@@ -8,8 +8,16 @@ from __future__ import annotations
 import datetime as dt
 from typing import Any
 
+from homeassistant.util import dt as dt_util
+
 # The API (and the Green Hero app) quote spot prices in öre/kWh; HA gets SEK/kWh.
 ORE_PER_SEK = 100
+
+
+def _today() -> dt.date:
+    """Today in Home Assistant's time zone; the system's may differ (UTC in
+    many containers)."""
+    return dt_util.now().date()
 
 
 def iter_prices(data: dict[str, Any]):
@@ -30,11 +38,11 @@ def iter_prices(data: dict[str, Any]):
                 # The API sends Unix seconds (the SPA compares with Date.now()/1e3).
                 if ts > 1e11:  # tolerate milliseconds too
                     ts = ts / 1000
-                t = dt.datetime.fromtimestamp(ts, tz=dt.timezone.utc).astimezone()
+                t = dt_util.as_local(dt_util.utc_from_timestamp(ts))
             else:
                 t = dt.datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
                 if t.tzinfo is None:
-                    t = t.astimezone()
+                    t = t.replace(tzinfo=dt_util.get_default_time_zone())
             yield t, float(val) / ORE_PER_SEK
         except (ValueError, TypeError, OverflowError, OSError):
             continue
@@ -45,7 +53,7 @@ def sorted_prices(data: dict[str, Any]) -> list[tuple[dt.datetime, float]]:
 
 
 def current_price(data: dict[str, Any]) -> float | None:
-    now = dt.datetime.now().astimezone()
+    now = dt_util.now()
     best = None
     for t, v in iter_prices(data):
         if t <= now and (best is None or t > best[0]):
@@ -54,17 +62,17 @@ def current_price(data: dict[str, Any]) -> float | None:
 
 
 def _by_day(data: dict[str, Any], day: dt.date) -> list[tuple[dt.datetime, float]]:
-    return [(t, v) for t, v in sorted_prices(data) if t.astimezone().date() == day]
+    return [(t, v) for t, v in sorted_prices(data) if dt_util.as_local(t).date() == day]
 
 
 def day_rows(data: dict[str, Any], offset: int = 0) -> list[dict[str, Any]]:
     """Prices for today (offset 0) or tomorrow (offset 1) as [{start, price}]."""
-    day = dt.date.today() + dt.timedelta(days=offset)
+    day = _today() + dt.timedelta(days=offset)
     return [{"start": t.isoformat(), "price": v} for t, v in _by_day(data, day)]
 
 
 def stats_today(data: dict[str, Any]) -> dict[str, float]:
-    vals = [v for _, v in _by_day(data, dt.date.today())]
+    vals = [v for _, v in _by_day(data, _today())]
     if not vals:
         # fall back to payload-level stats if present
         sp = data.get("spot_prices") or {}
@@ -77,12 +85,12 @@ def stats_today(data: dict[str, Any]) -> dict[str, float]:
 
 
 def cheapest_today(data: dict[str, Any]) -> tuple[dt.datetime, float] | None:
-    rows = _by_day(data, dt.date.today())
+    rows = _by_day(data, _today())
     return min(rows, key=lambda p: p[1]) if rows else None
 
 
 def peak_today(data: dict[str, Any]) -> tuple[dt.datetime, float] | None:
-    rows = _by_day(data, dt.date.today())
+    rows = _by_day(data, _today())
     return max(rows, key=lambda p: p[1]) if rows else None
 
 

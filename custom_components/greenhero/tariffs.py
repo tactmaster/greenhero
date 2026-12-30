@@ -13,9 +13,10 @@ expose them (see README).
 """
 from __future__ import annotations
 
-import datetime as dt
 from collections.abc import Mapping
 from typing import Any
+
+from homeassistant.util import dt as dt_util
 
 from . import prices
 from .const import (
@@ -47,7 +48,7 @@ def _month_rows(data: dict[str, Any]) -> list[tuple[str, dict]]:
 
 def imported_kwh(data: dict[str, Any], *, year: bool = False) -> float | None:
     """Grid import (G_L) this month, or this year so far, from the lifetime data."""
-    today = dt.date.today()
+    today = dt_util.now().date()
     prefix = f"{today.year}-" if year else f"{today:%Y-%m}-"
     vals = [
         v["G_L"]
@@ -86,7 +87,7 @@ def grid_fees(
     kwh = imported_kwh(data, year=year)
     if kwh is None:
         return None
-    months = dt.date.today().month if year else 1
+    months = dt_util.now().month if year else 1
     return round(kwh * _grid_per_kwh(options) + months * _opt(options, CONF_FIXED_GRID_FEE), 2)
 
 

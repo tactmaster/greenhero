@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -20,18 +20,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: GreenHeroConfigEntry) ->
     session = async_get_clientsession(hass)
     tokens = TokenStore(refresh_token=entry.data[CONF_REFRESH_TOKEN])
     tokens.set_session(session)
+
+    # Save each new refresh token as Auth0 rotates it. Only the TokenStore
+    # getting a new token triggers a write, and only while the entry still
+    # holds the token it replaces: after a re-login the entry has a newer
+    # one, which this (old) store must not overwrite.
+    @callback
+    def _persist_token(old: str, new: str) -> None:
+        if entry.data[CONF_REFRESH_TOKEN] == old:
+            hass.config_entries.async_update_entry(
+                entry, data={**entry.data, CONF_REFRESH_TOKEN: new}
+            )
+
+    tokens.on_rotate = _persist_token
     try:
         await tokens.async_get_token()
     except AuthError as err:
         raise ConfigEntryAuthFailed(str(err)) from err
     except (AuthUnavailable, aiohttp.ClientError, TimeoutError) as err:
         raise ConfigEntryNotReady(f"Green Hero login unavailable: {err}") from err
-
-    # Persist rotated refresh token back to the entry.
-    if tokens.refresh_token != entry.data[CONF_REFRESH_TOKEN]:
-        hass.config_entries.async_update_entry(
-            entry, data={**entry.data, CONF_REFRESH_TOKEN: tokens.refresh_token}
-        )
 
     api = GreenHeroApi(session, tokens)
     coordinator = GreenHeroCoordinator(hass, entry, api)
@@ -44,17 +51,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: GreenHeroConfigEntry) ->
     live = GreenHeroLiveCoordinator(hass, entry, coordinator)
     coordinator.live = live
     await live.async_refresh()
-
-    # Keep the stored refresh token up to date as it rotates.
-    def _persist_token() -> None:
-        if tokens.refresh_token != entry.data[CONF_REFRESH_TOKEN]:
-            hass.config_entries.async_update_entry(
-                entry, data={**entry.data, CONF_REFRESH_TOKEN: tokens.refresh_token}
-            )
-
-    coordinator.async_add_listener(_persist_token)
-    # The live polls refresh the token too; persist it from there as well.
-    entry.async_on_unload(live.async_add_listener(_persist_token))
 
     # Tariff sensors read entry.options live; redraw them when options change.
     # (No reload: this listener also fires on every refresh-token rotation.)

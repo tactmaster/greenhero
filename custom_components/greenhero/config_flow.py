@@ -14,6 +14,7 @@ import re
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+import aiohttp
 import voluptuous as vol
 from homeassistant.config_entries import (
     ConfigEntry,
@@ -53,6 +54,8 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+_CANNOT_CONNECT = (AuthUnavailable, aiohttp.ClientError, TimeoutError)
 
 
 def _json_field(text: str, name: str) -> str | None:
@@ -160,6 +163,8 @@ class GreenHeroConfigFlow(ConfigFlow, domain=DOMAIN):
                 except AuthError as err:
                     _LOGGER.warning("Green Hero login failed: %s", err)
                     errors["base"] = "invalid_auth"
+                except _CANNOT_CONNECT:
+                    errors["base"] = "cannot_connect"
                 else:
                     refresh_token = token.get("refresh_token")
                     if not refresh_token:
@@ -202,7 +207,7 @@ class GreenHeroConfigFlow(ConfigFlow, domain=DOMAIN):
                 await tokens.async_get_token()
             except AuthError:
                 errors["base"] = "invalid_token"
-            except AuthUnavailable:
+            except _CANNOT_CONNECT:
                 errors["base"] = "cannot_connect"
             else:
                 return await self._finish(tokens.refresh_token)

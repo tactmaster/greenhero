@@ -15,6 +15,21 @@ It reads your data from the same private API the Green Hero web app uses
 
 ## What's new
 
+### 0.3.3
+
+- **Logging in again now sticks the first time.** The running integration
+  could overwrite the new login with the old one, so Home Assistant asked
+  twice.
+- A refused access token is replaced and tried once more before you're asked
+  to log in again.
+- A renewed login token is saved right away, even when Green Hero's data
+  can't be loaded, so a restart at a bad moment no longer costs you the login.
+- The login dialog says so when Green Hero can't be reached, instead of
+  showing an unknown error.
+- "Today" and "tomorrow" follow Home Assistant's time zone. They followed the
+  system clock, which is UTC in many containers, so prices could show the wrong
+  day around midnight.
+
 ### 0.3.2
 
 - **Re-login prompt.** If Green Hero rejects the login (the refresh token was

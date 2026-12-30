@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import aiohttp
@@ -24,6 +25,28 @@ class AuthUnavailable(Exception):
     """Auth0 could not be reached or is overloaded; retry later."""
 
 
+async def _async_token_request(
+    session: aiohttp.ClientSession, what: str, data: dict[str, str]
+) -> dict:
+    """POST to Auth0's token endpoint and sort failures into rejected
+    (AuthError: log in again) and unavailable (AuthUnavailable: retry)."""
+    async with session.post(AUTH0_TOKEN_URL, data=data) as resp:
+        # Rate limits and server errors say nothing about the login, so
+        # they must not send the user to reauth. Nor does a page that isn't
+        # Auth0's JSON, e.g. a proxy's or firewall's error page.
+        if resp.status == 429 or resp.status >= 500:
+            raise AuthUnavailable(f"{what} failed: {resp.status}")
+        try:
+            body = await resp.json(content_type=None)
+        except ValueError:
+            body = None
+        if not isinstance(body, dict):
+            raise AuthUnavailable(f"{what} failed: {resp.status}, no JSON in reply")
+        if resp.status != 200:
+            raise AuthError(f"{what} failed: {resp.status} {body}")
+        return body
+
+
 @dataclass
 class TokenStore:
     """Holds the current access token and refreshes it when stale."""
@@ -41,6 +64,12 @@ class TokenStore:
         default_factory=asyncio.Lock, repr=False, compare=False
     )
 
+    # Called with (old, new) as soon as Auth0 replaces the refresh token. The
+    # old one is spent by then, so the new one has to be saved right away.
+    on_rotate: Callable[[str, str], None] | None = field(
+        default=None, repr=False, compare=False
+    )
+
     def set_session(self, session: aiohttp.ClientSession) -> None:
         self._session = session
 
@@ -54,28 +83,26 @@ class TokenStore:
                 return self.access_token
             return await self._async_refresh()
 
+    def invalidate(self, access_token: str) -> None:
+        """Drop an access token the API refused, unless it's already replaced."""
+        if self.access_token == access_token:
+            self.expires_at = 0.0
+
     async def _async_refresh(self) -> str:
         assert self._session is not None
-        async with self._session.post(
-            AUTH0_TOKEN_URL,
-            data={
-                "grant_type": "refresh_token",
-                "client_id": self.client_id,
-                "refresh_token": self.refresh_token,
-            },
-        ) as resp:
-            # Rate limits and server errors say nothing about the token, so
-            # they must not send the user to reauth.
-            if resp.status == 429 or resp.status >= 500:
-                raise AuthUnavailable(f"token refresh failed: {resp.status}")
-            body = await resp.json(content_type=None)
-            if resp.status != 200:
-                raise AuthError(f"token refresh failed: {resp.status} {body}")
+        body = await _async_token_request(self._session, "token refresh", {
+            "grant_type": "refresh_token",
+            "client_id": self.client_id,
+            "refresh_token": self.refresh_token,
+        })
         self.access_token = body["access_token"]
         self.expires_at = time.time() + int(body.get("expires_in", 86400))
         # Auth0 refresh-token rotation: store the new refresh token if returned.
-        if "refresh_token" in body:
-            self.refresh_token = body["refresh_token"]
+        old, new = self.refresh_token, body.get("refresh_token")
+        if new and new != old:
+            self.refresh_token = new
+            if self.on_rotate is not None:
+                self.on_rotate(old, new)
         return self.access_token
 
 
@@ -166,17 +193,10 @@ async def async_exchange_code(
     session: aiohttp.ClientSession, code: str, code_verifier: str
 ) -> dict:
     """Exchange an authorization code for tokens (incl. a fresh refresh token)."""
-    async with session.post(
-        AUTH0_TOKEN_URL,
-        data={
-            "grant_type": "authorization_code",
-            "client_id": AUTH0_CLIENT_ID,
-            "code": code,
-            "code_verifier": code_verifier,
-            "redirect_uri": AUTH0_REDIRECT_URI,
-        },
-    ) as resp:
-        body = await resp.json()
-        if resp.status != 200:
-            raise AuthError(f"code exchange failed: {resp.status} {body}")
-        return body
+    return await _async_token_request(session, "code exchange", {
+        "grant_type": "authorization_code",
+        "client_id": AUTH0_CLIENT_ID,
+        "code": code,
+        "code_verifier": code_verifier,
+        "redirect_uri": AUTH0_REDIRECT_URI,
+    })
